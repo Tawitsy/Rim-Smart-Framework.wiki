@@ -1,44 +1,78 @@
-# Rim Smart Framework Wiki
+[![Version](https://img.shields.io/badge/version-v1.2.0--beta-orange.svg)](https://github.com/Tawitsy/Rim-Smart-Framework/releases)
+[![RimWorld 1.6 & 1.7](https://img.shields.io/badge/RimWorld-1.6%20%7C%201.7-brightgreen.svg)](https://rimworldgame.com/)
+[![Harmony](https://img.shields.io/badge/Dependency-Harmony-blue.svg)](https://github.com/pardeike/HarmonyRimWorld)
+[![Combat Extended](https://img.shields.io/badge/Compatibility-Combat%20Extended-orange.svg)](https://github.com/CombatExtended-Continued/CombatExtended)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support-ff5e5b.svg?logo=kofi&logoColor=white)](https://ko-fi.com/tawitsy)
 
-Welcome to the official documentation for **Rim Smart Framework** (`v1.2.0-beta`), an event-driven decision framework for **RimWorld 1.6 & 1.7**.
+![Rim Smart Framework Preview](https://raw.githubusercontent.com/Tawitsy/Rim-Smart-Framework/07dfd00cc30a64c912b595cdac9033c84b58d7eb/About/Preview.png)
 
----
+<p align="center">
+  🇬🇧 <a href="Home"><b>English</b></a> &nbsp;|&nbsp;
+  🇹🇭 <a href="Home-TH"><b>ภาษาไทย</b></a> &nbsp;|&nbsp;
+  🇨🇳 <a href="Home-ZH"><b>简体中文</b></a> &nbsp;|&nbsp;
+  🇯🇵 <a href="Home-JA"><b>日本語</b></a> &nbsp;|&nbsp;
+  🇰🇷 <a href="Home-KO"><b>한국어</b></a> &nbsp;|&nbsp;
+  🇷🇺 <a href="Home-RU"><b>Русский</b></a>
+</p>
 
-## 🌐 Select Language / เลือกภาษา
-
-* 🇬🇧 **[English (Default)](Home)**
-* 🇹🇭 **[ภาษาไทย (Thai)](Home-TH)**
-* 🇨🇳 **[简体中文 (Simplified Chinese)](Home-ZH)**
-* 🇯🇵 **[日本語 (Japanese)](Home-JA)**
-* 🇰🇷 **[한국어 (Korean)](Home-KO)**
-* 🇷🇺 **[Русский (Russian)](Home-RU)**
-
-> 💬 **Translation & Community Contribution Notice:**  
-> Documentation in Chinese (`简体中文`), Japanese (`日本語`), Korean (`한국어`), and Russian (`Русский`) is currently translated with **AI assistance**.  
-> If you spot unnatural phrasing, mistranslations, or would like to **contribute translations for other languages** (e.g., Spanish, German, French, Portuguese, Polish), please open an issue or pull request on [GitHub Issues](https://github.com/Tawitsy/Rim-Smart-Framework/issues)! Your help is warmly welcomed.
-
----
-
-## 📚 Documentation Index
-
-1. **[Modules & Behaviors (`Features`)](Features)**  
-   Detailed breakdown of the 4 modular categories (`Combat`, `Survival`, `Work`, `Structure`), how each behavior triggers, and what settings control them.
-2. **[Mod Compatibility & Benchmarks (`Compatibility`)](Compatibility)**  
-   Measured performance numbers (`ms/tick`), how the mod interacts with `Combat Extended`, `Common Sense`, `Pick Up And Haul`, `Perspective Shift`, and `Search and Destroy`, plus current known limitations.
-3. **[Modder API & Diagnostics (`Modder-API`)](Modder-API)**  
-   How to inspect pawn decisions in-game using Development Mode (`Explain pawn decisions`), declare hazards in XML (`AIThreatExtension`), and use `SmartAIApi` in C#.
+> [!NOTE]
+> **Translation & Community Contribution Notice**  
+> Documentation in Chinese (`简体中文`), Japanese (`日本語`), Korean (`한국어`), and Russian (`Русский`) is translated with **AI assistance**.  
+> If you find unnatural phrasing or would like to **contribute translations for other languages** (e.g., Spanish, German, French, Portuguese, Polish), please open an issue on [GitHub Issues](https://github.com/Tawitsy/Rim-Smart-Framework/issues)!
 
 ---
 
-## ⚡ Quick Summary: How It Works
+## 📖 Documentation Navigation
 
-Instead of scanning pawns or map cells every tick, **Rim Smart Framework** acts as a central arbiter for player-faction colonists:
-* **Event-Driven:** Reacts only when game events occur (aiming, gunfire, damage, clamor, or job selection).
-* **Single Decision Center (`Arbiter` & `JobDirector`):** Every action follows a fixed 6-tier priority order so features never conflict or cause job-swapping loops:
-  1. `0. PlayerOrder` (Drafted pawns, player-forced jobs, direct control avatars)
-  2. `1. VanillaEmergency` (Extinguishing self, fleeing, escaping unsafe temperatures, carrying pawns/items)
-  3. `2. Survival` (Severe bleed self-triage, escaping superheated rooms, evacuating imminent explosions)
-  4. `3. VanillaNeed` (Eating, sleeping, medical tending, rescuing allies, firefighting)
-  5. `4. Tactical` (Friendly-fire sidestep, firing-lane yield, melee kiting, taking cover, predator retreat)
-  6. `5. Routine` (Work filtered by hazard refusal, proximity delegation, room focus, FIFO meals, doorway discipline)
-* **Modular & Safe:** Every module can be toggled in Mod Settings (disabling a module unpatches its Harmony category on restart). Safe to add or remove mid-save.
+| Guide | Description |
+| :--- | :--- |
+| ⚙️ **[Modules & Behaviors](Features)** | Detailed breakdown of the `Combat`, `Survival`, `Work`, and `Structure` modules, exact Harmony hooks, and in-game settings. |
+| 🤝 **[Mod Compatibility & Benchmarks](Compatibility)** | Measured `ms/tick` benchmarks (110 colonists + 90-raider raid), built-in mod adapters (`CE`, `Common Sense`, `Perspective Shift`), and known limitations. |
+| 🛠️ **[Modder API & Diagnostics](Modder-API)** | How to use the Dev-mode **`Explain pawn decisions`** inspector, declare XML hazards (`AIThreatExtension`), and call `SmartAIApi` in C#. |
+
+---
+
+## ⚡ Architecture Overview
+
+**Rim Smart Framework** does not poll `Tick()`, `TickRare()`, or scan the map on timers. Instead, it acts as a **central decision arbiter (`Arbiter` & `JobDirector`)** triggered strictly by game events and natural job selection points:
+
+```mermaid
+flowchart LR
+    subgraph Sensors["1. Sensors (Event Hooks)"]
+        S1["SetStance / Downed / Kill"]
+        S2["PostApplyDamage / DoClamor"]
+        S3["StartJob / DetermineNextJob"]
+    end
+
+    subgraph Blackboard["2. Shared Blackboard (O(1))"]
+        B1["TacticalGrid (short[])"]
+        B2["ThreatMap & ColonyAlert"]
+        B3["PawnStateTracker"]
+    end
+
+    subgraph Brain["3. Decision Pipeline"]
+        M["Modules<br/>(Combat, Survival, Work, Structure)"]
+        A["Arbiter<br/>• 6-Tier Priority<br/>• Hysteresis (1.25x + 10)<br/>• ≤ 3 Heavy Evals/Tick"]
+        J["JobDirector<br/>(Single Job Writer)"]
+    end
+
+    Sensors -->|"Record Facts"| Blackboard
+    Blackboard --> M
+    M -->|"Proposal"| A
+    A -->|"Approved"| J
+```
+
+---
+
+## 🧠 6-Tier Decision Hierarchy (`DecisionTier`)
+
+Every proposed action is ranked against a fixed 6-tier priority order. Lower tiers can never override higher tiers, preventing infinite job-swapping loops (job oscillation):
+
+| Tier | Enum Name | Scope & Protected Actions |
+| :---: | :--- | :--- |
+| **`0`** | **`PlayerOrder`** | Drafted pawns, `playerForced` jobs, and `Perspective Shift` player-controlled avatars. Never overridden. |
+| **`1`** | **`VanillaEmergency`** | `ExtinguishSelf`, `Flee`, `FleeAndCower`, `GotoSafeTemperature`, burning pawns, or pawns carrying an item/person. |
+| **`2`** | **`Survival`** | Severe bleed-out self-triage (`SelfTriageBehavior`), escaping superheated rooms (`> 60°C`), evacuating imminent explosions. |
+| **`3`** | **`VanillaNeed`** | Eating, sleeping, medical tending, rescuing downed allies, and standard firefighting. |
+| **`4`** | **`Tactical`** | Blocked-shot sidestep (`1–3` cells), firing-lane yield, melee kiting (`2–4` cells), cover positioning, predator retreat. |
+| **`5`** | **`Routine`** | Standard chores filtered by `WorkGateFilter` (hazard refusal, proximity delegation, room focus, FIFO meals, doorway clearance). |

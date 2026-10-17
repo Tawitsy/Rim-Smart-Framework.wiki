@@ -1,5 +1,5 @@
-### 🌐 Languages
-* 🇬🇧 **[English (Home)](Home)**
+### 🌐 Select Language
+* 🇬🇧 **[English (Default)](Home)**
 * 🇹🇭 **[ภาษาไทย (Thai)](Home-TH)**
 * 🇨🇳 **[简体中文 (Chinese)](Home-ZH)**
 * 🇯🇵 **[日本語 (Japanese)](Home-JA)**
@@ -8,15 +8,15 @@
 
 ---
 
-### 📖 Documentation
-* **[Home & Overview](Home)**
-* **[Modules & Behaviors](Features)**
-* **[Mod Compatibility & Benchmarks](Compatibility)**
-* **[Modder API & Diagnostics](Modder-API)**
+### 📚 Wiki Pages
+* 🏠 **[Home & Overview](Home)**
+* ⚙️ **[Modules & Behaviors](Features)**
+* 🤝 **[Compatibility & Benchmarks](Compatibility)**
+* 🛠️ **[Modder API & Diagnostics](Modder-API)**
 
 ---
 
-### 🔗 Quick Links
-* **[GitHub Repository](https://github.com/Tawitsy/Rim-Smart-Framework)**
-* **[Report an Issue / Translation](https://github.com/Tawitsy/Rim-Smart-Framework/issues)**
-* **[Support on Ko-fi](https://ko-fi.com/tawitsy)**
+### 🔗 Project Links
+* 📦 **[GitHub Repository](https://github.com/Tawitsy/Rim-Smart-Framework)**
+* 🐛 **[Report Bug / Translation](https://github.com/Tawitsy/Rim-Smart-Framework/issues)**
+* ☕ **[Support on Ko-fi](https://ko-fi.com/tawitsy)**
